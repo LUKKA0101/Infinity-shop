@@ -1,13 +1,6 @@
-import { OmitType, PartialType } from "@nestjs/mapped-types";
+import { PartialType } from "@nestjs/mapped-types";
 import { Expose } from "class-transformer";
-import {
-  IsBoolean,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  Length,
-  Matches,
-} from "class-validator";
+import { IsNotEmpty, IsString, Length, Matches } from "class-validator";
 
 export class CreateAddressDto {
   @IsString()
@@ -20,10 +13,10 @@ export class CreateAddressDto {
   @Length(1, 20)
   number!: string;
 
-  @IsOptional()
   @IsString()
+  @IsNotEmpty()
   @Length(1, 60)
-  complement?: string;
+  complement!: string;
 
   @IsString()
   @IsNotEmpty()
@@ -49,15 +42,11 @@ export class CreateAddressDto {
     message: "zipCode must be in the format 00000-000 or 00000000",
   })
   zipCode!: string;
-
-  @IsBoolean()
-  @IsOptional()
-  isDefault?: boolean;
 }
 
-export class UpdateAddressDto extends PartialType(
-  OmitType(CreateAddressDto, ["isDefault"] as const),
-) {}
+export class UpdateAddressDto extends PartialType(CreateAddressDto, {
+  skipNullProperties: false,
+}) {}
 
 /**
  * Expose() is used to mark the fields that should be included in the response.

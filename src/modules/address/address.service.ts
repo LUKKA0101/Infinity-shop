@@ -17,8 +17,6 @@ export class AddressService {
     private readonly userRepository: Repository<User>,
   ) {}
 
-  //---------------
-
   async createAddress(createAddress: CreateAddressDto, userId: string) {
     const user = await this.userRepository.findOneBy({ id: userId });
     if (!user) {
@@ -35,8 +33,6 @@ export class AddressService {
     return toResponse(AddressResponseDto, newAddress);
   }
 
-  //----------------
-
   async getAddressByUserId(userId: string) {
     const address = await this.addressRepository.find({
       where: { user: { id: userId } },
@@ -50,8 +46,6 @@ export class AddressService {
     return address.map((item) => toResponse(AddressResponseDto, item));
   }
 
-  //-----------------
-
   async getAddressUsedById(addressId: string, userId: string) {
     const address = await this.addressRepository.findOne({
       where: { id: addressId, user: { id: userId } },
@@ -64,8 +58,6 @@ export class AddressService {
 
     return toResponse(AddressResponseDto, address);
   }
-
-  //-----------------
 
   async updateAddress(
     addressId: string,
@@ -86,8 +78,6 @@ export class AddressService {
 
     return toResponse(AddressResponseDto, address);
   }
-
-  //-----------------
 
   async updateDefaultAddress(addressId: string, userId: string) {
     const address = await this.addressRepository.findOne({
@@ -112,8 +102,6 @@ export class AddressService {
     return toResponse(AddressResponseDto, address);
   }
 
-  //-----------------
-
   async deleteAddress(addressId: string, userId: string) {
     const address = await this.addressRepository.findOne({
       where: { id: addressId, user: { id: userId } },
@@ -124,8 +112,11 @@ export class AddressService {
       throw new NotFoundException(`Address ${addressId} not found`);
     }
 
-    await this.addressRepository.remove(address);
+    const addressDelete = await this.addressRepository.remove(address);
 
-    return { message: `Address ${addressId} deleted successfully` };
+    return {
+      addressDelete,
+      message: `Address ${addressId} deleted successfully`,
+    };
   }
 }
