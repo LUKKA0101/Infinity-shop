@@ -6,7 +6,7 @@ import {
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 
-import { generateToken } from "../../utils/jwt";
+import { generateToken } from "../../shared/utils/jwt";
 import { Cart } from "../cart/cart.entity";
 import { CreateUserDto } from "../user/dto/user.dto";
 import { User } from "../user/user.entity";
@@ -48,17 +48,16 @@ export class AuthService {
     return savedUser;
   }
 
-  async signIn(
-    email: string,
-    password: string,
-  ): Promise<{ message: string; token: string }> {
+  async signIn(email: string, password: string) {
     const user = await this.userRepository.findOne({
       where: { email },
       select: {
         id: true,
         password: true,
         role: true,
+        deletedAt: true,
       },
+      withDeleted: true,
     });
 
     if (!user) {
@@ -74,8 +73,17 @@ export class AuthService {
       throw new UnauthorizedException("Invalid email or password");
     }
 
+    let restored = false;
+
+    if (user.deletedAt) {
+      await this.userRepository.restore(user.id);
+      restored = true;
+    }
     return {
-      message: "Login successful",
+      message: restored
+        ? "Account restored. Login successful"
+        : "Login successful",
+      restored,
       token: generateToken(user.id, user.role),
     };
   }
