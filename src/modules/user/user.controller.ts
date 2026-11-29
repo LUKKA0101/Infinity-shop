@@ -18,31 +18,28 @@ import { UpdateUserDto } from "./dto/user.dto";
 import { UserService } from "./user.service";
 
 @Controller("/user")
-export class UserControler {
+@UseGuards(AuthGuard, RolesGuard)
+export class UserController {
   constructor(private readonly userService: UserService) {}
 
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(Role.ADMIN)
-  @Get("/:id")
-  getUserById(@Param("id") id: string) {
-    return this.userService.getUserById(id);
-  }
-
-  @UseGuards(AuthGuard)
   @Roles(Role.USER, Role.ADMIN)
   @Get("/me")
   getMe(@Req() req: AuthenticatedRequest) {
     return this.userService.getUserById(req.user.id);
   }
 
-  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @Get("/:id")
+  getUserById(@Param("id") id: string) {
+    return this.userService.getUserById(id);
+  }
+
   @Roles(Role.ADMIN)
   @Get("/all")
   getAllUsers() {
     return this.userService.getAllUsers();
   }
 
-  @UseGuards(AuthGuard)
   @Roles(Role.USER, Role.ADMIN)
   @Patch("/me")
   patchMe(
@@ -52,7 +49,6 @@ export class UserControler {
     return this.userService.patchUser(req.user.id, updateUserData);
   }
 
-  @UseGuards(AuthGuard)
   @Roles(Role.USER, Role.ADMIN)
   @Delete("/me/delete")
   softDeleteMe(@Req() req: AuthenticatedRequest) {
