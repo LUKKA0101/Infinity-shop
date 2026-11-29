@@ -1,9 +1,15 @@
-import { Exclude, Expose, Type } from "class-transformer";
+import { OmitType, PartialType } from "@nestjs/mapped-types";
+import {
+  Exclude,
+  Expose,
+  Transform,
+  type TransformFnParams,
+  Type,
+} from "class-transformer";
 import {
   IsDate,
   IsEmail,
   IsNotEmpty,
-  IsOptional,
   IsString,
   Length,
   Matches,
@@ -45,38 +51,9 @@ export class CreateUserDto {
   dateOfBirth!: Date;
 }
 
-export class UpdateUserDto {
-  @IsString()
-  @IsOptional()
-  @Length(1, 70)
-  name?: string;
-
-  @IsString()
-  @IsOptional()
-  @Length(1, 70)
-  lastName?: string;
-
-  @IsEmail()
-  @IsOptional()
-  email?: string;
-
-  @IsString()
-  @MinLength(8)
-  @MaxLength(64)
-  @IsOptional()
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).*$/, {
-    message:
-      "A senha deve conter ao menos uma letra maiúscula, uma minúscula, um número e um caractere especial",
-  })
-  password?: string;
-
-  @Type(() => Date)
-  @IsDate()
-  @IsOptional()
-  @MinAge(16)
-  dateOfBirth?: Date;
-}
-
+export class UpdateUserDto extends PartialType(
+  OmitType(CreateUserDto, ["email", "password"] as const),
+) {}
 export class UserResponseDto {
   @Expose()
   id!: string;
@@ -89,11 +66,44 @@ export class UserResponseDto {
   @Exclude()
   password!: string;
   @Expose()
+  @Transform(({ value }: TransformFnParams): string => {
+    const date =
+      value instanceof Date
+        ? value
+        : typeof value === "string"
+          ? new Date(value)
+          : null;
+
+    if (!date || Number.isNaN(date.getTime())) {
+      return "";
+    }
+
+    return new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "UTC",
+    }).format(date);
+  })
   dateOfBirth!: Date;
   @Expose()
   role!: Role;
   isActive!: boolean;
   @Expose()
+  @Transform(({ value }: TransformFnParams): string => {
+    const date =
+      value instanceof Date
+        ? value
+        : typeof value === "string"
+          ? new Date(value)
+          : null;
+
+    if (!date || Number.isNaN(date.getTime())) {
+      return "";
+    }
+
+    return new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "UTC",
+    }).format(date);
+  })
   createdAt!: Date;
+  @Exclude()
   updatedAt!: Date;
 }

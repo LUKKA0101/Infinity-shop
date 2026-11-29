@@ -2,7 +2,9 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 
-import { CreateUserDto } from "./dto/user.dto";
+import { toResponse } from "../../shared/utils/to-dto";
+import { UserResponseDto } from "./dto/user.dto";
+import { UpdateUserDto } from "./dto/user.dto";
 import { User } from "./user.entity";
 
 @Injectable()
@@ -11,33 +13,35 @@ export class UserService {
     @InjectRepository(User) private readonly userRepository: Repository<User>,
   ) {}
 
-  async create(createUser: CreateUserDto) {
-    const user = this.userRepository.create(createUser);
-    return await this.userRepository.save(user);
-  }
-
-  async findAll() {
-    return await this.userRepository.find();
-  }
-
-  async findOne(id: string) {
-    return await this.userRepository.findOneBy({ id });
-  }
-
-  async update(id: string, userDto: CreateUserDto) {
-    const user = await this.userRepository.findOneBy({ id });
+  async getUserById(userId: string) {
+    const user = await this.userRepository.findOneBy({ id: userId });
     if (!user) {
-      throw new NotFoundException(`User ${id} not found`);
+      throw new NotFoundException(`User with ID ${userId} not found`);
     }
-    this.userRepository.merge(user, userDto);
-    return await this.userRepository.save(user);
+    return toResponse(UserResponseDto, user);
   }
 
-  async delete(id: string) {
-    const user = await this.userRepository.findOneBy({ id });
+  async getAllUsers() {
+    const users = await this.userRepository.find();
+    return users.map((user) => toResponse(UserResponseDto, user));
+  }
+
+  async patchUser(userId: string, updateUserData: UpdateUserDto) {
+    const user = await this.userRepository.findOneBy({ id: userId });
     if (!user) {
-      throw new NotFoundException(`User ${id} not found`);
+      throw new NotFoundException(`User with ID ${userId} not found`);
     }
-    return await this.userRepository.remove(user);
+    Object.assign(user, updateUserData);
+    const updatedUser = await this.userRepository.save(user);
+    return toResponse(UserResponseDto, updatedUser);
+  }
+
+  async softDeleteUser(userId: string) {
+    const user = await this.userRepository.findOneBy({ id: userId });
+    if (!user) {
+      throw new NotFoundException(`User with ID ${userId} not found`);
+    }
+    await this.userRepository.softDelete(userId);
+    return { message: `User with ID ${userId} has been soft deleted` };
   }
 }

@@ -16,7 +16,7 @@ export class AuthGuard implements CanActivate {
     const authHeader: string | undefined = request.headers.authorization;
 
     if (!authHeader?.startsWith("Bearer ")) {
-      throw new UnauthorizedException("TOKEN MISSING");
+      throw new UnauthorizedException("Token is missing or malformed");
     }
 
     const token = authHeader.split(" ")[1];
@@ -34,7 +34,7 @@ export class AuthGuard implements CanActivate {
 
       return true;
     } catch {
-      throw new UnauthorizedException("UNAUTHORIZED");
+      throw new UnauthorizedException("Token is invalid or expired");
     }
   }
 }

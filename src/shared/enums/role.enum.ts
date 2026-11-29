@@ -1,5 +1,5 @@
 export enum Role {
-  CLIENT = "CLIENT",
+  USER = "CLIENT",
   ADMIN = "ADMIN",
   SUPPORT = "SUPPORT",
 }
