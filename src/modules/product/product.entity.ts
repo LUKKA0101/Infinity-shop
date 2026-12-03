@@ -16,7 +16,7 @@ export class Product {
   @PrimaryGeneratedColumn("uuid")
   id!: string;
 
-  @Column({ name: "name", length: 120, nullable: false })
+  @Column({ name: "name", length: 120, nullable: false, unique: true })
   name!: string;
 
   @Column({ name: "description", type: "text", nullable: false })
@@ -41,6 +41,9 @@ export class Product {
   @Column({ name: "active", default: true })
   active!: boolean;
 
+  @Column({ name: "slug", length: 200, unique: true, nullable: false })
+  slug!: string;
+
   @CreateDateColumn({ name: "created_at" })
   createdAt!: Date;
 
@@ -53,6 +56,6 @@ export class Product {
   @ManyToOne(() => Category, (category) => category.products, {
     nullable: true,
   })
-  @JoinColumn({ name: "category_id" })
-  category!: Category;
+  @JoinColumn({ name: "category_slug", referencedColumnName: "slug" })
+  category!: Category | null;
 }

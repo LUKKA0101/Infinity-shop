@@ -1,4 +1,5 @@
 import { PartialType } from "@nestjs/mapped-types";
+import { Exclude, Expose } from "class-transformer";
 import { IsNotEmpty, IsOptional, IsString, Length } from "class-validator";
 
 export class CreateCategoryDto {
@@ -14,3 +15,20 @@ export class CreateCategoryDto {
 }
 
 export class UpdateCategoryDto extends PartialType(CreateCategoryDto) {}
+
+export class CategoryResponseDto {
+  @Expose()
+  id!: string;
+
+  @Expose()
+  name!: string;
+
+  @Expose()
+  slug!: string;
+
+  @Expose()
+  description?: string | null;
+
+  @Expose()
+  products?: any[];
+}

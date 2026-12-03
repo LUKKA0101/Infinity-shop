@@ -30,8 +30,8 @@ export class Address {
   @Column({ name: "number", length: 20, nullable: false })
   number!: string;
 
-  @Column({ name: "complement", length: 60, nullable: true })
-  complement?: string;
+  @Column({ name: "complement", length: 60, nullable: false })
+  complement!: string;
 
   @Column({ name: "neighborhood", length: 50, nullable: false })
   neighborhood!: string;
