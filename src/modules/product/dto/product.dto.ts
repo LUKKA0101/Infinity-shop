@@ -1,5 +1,5 @@
 import { PartialType } from "@nestjs/mapped-types";
-import { Expose, Type } from "class-transformer";
+import { Exclude, Expose, Type } from "class-transformer";
 import {
   IsBoolean,
   IsInt,
@@ -8,7 +8,6 @@ import {
   IsOptional,
   IsString,
   IsUrl,
-  IsUUID,
   Length,
   Min,
 } from "class-validator";
@@ -33,7 +32,7 @@ export class CreateProductDto {
   @Min(0)
   @IsOptional()
   @Type(() => Number)
-  stock?: number = 0;
+  stock?: number;
 
   @IsUrl()
   @IsOptional()
@@ -41,33 +40,58 @@ export class CreateProductDto {
 
   @IsBoolean()
   @IsOptional()
-  active?: boolean = true;
+  active?: boolean;
 
-  @IsUUID("4")
+  @IsString()
   @IsOptional()
-  categoryId?: string;
+  categorySlug?: string;
 }
 
 export class UpdateProductDto extends PartialType(CreateProductDto) {}
 
+export class CategoryProductResponseDto {
+  @Expose()
+  id!: string;
+
+  @Expose()
+  name!: string;
+
+  @Expose()
+  slug!: string;
+}
+
 export class ProductResponseDto {
   @Expose()
   id!: string;
+
   @Expose()
   name!: string;
+
   @Expose()
   description!: string;
+
   @Expose()
   price!: number;
+
   @Expose()
   stock!: number;
+
+  @Expose()
+  slug!: string;
+
   @Expose()
   imageUrl?: string;
+
   @Expose()
   active!: boolean;
+
   @Expose()
-  category?: { id: string; name: string; slug: string };
-  @Expose()
+  @Type(() => CategoryProductResponseDto)
+  category?: CategoryProductResponseDto | null;
+
+  @Exclude()
   createdAt!: Date;
+
+  @Exclude()
   updatedAt!: Date;
 }
