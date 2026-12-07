@@ -8,8 +8,13 @@ import { Address } from "./address.entity";
 import { CreateAddressDto } from "./dto/address.dto";
 import { AddressResponseDto, UpdateAddressDto } from "./dto/address.dto";
 
+/**
+ * Service responsible for address operations and for linking addresses
+ * to users.
+ */
 @Injectable()
 export class AddressService {
+  /** NestJS injects the repositories used to query and persist data. */
   constructor(
     @InjectRepository(Address)
     private readonly addressRepository: Repository<Address>,
@@ -17,6 +22,10 @@ export class AddressService {
     private readonly userRepository: Repository<User>,
   ) {}
 
+  /**
+   * Creates an address for the given user.
+   * Throws 404 if the user does not exist and returns the serialized address.
+   */
   async createAddress(createAddress: CreateAddressDto, userId: string) {
     const user = await this.userRepository.findOneBy({ id: userId });
     if (!user) {
@@ -33,6 +42,7 @@ export class AddressService {
     return toResponse(AddressResponseDto, newAddress);
   }
 
+  /** Finds a user's addresses; throws 404 if the user has none. */
   async getAddressByUserId(userId: string) {
     const address = await this.addressRepository.find({
       where: { user: { id: userId } },
@@ -46,6 +56,7 @@ export class AddressService {
     return address.map((item) => toResponse(AddressResponseDto, item));
   }
 
+  /** Finds an address owned by the given user and serializes the result. */
   async getAddressUsedById(addressId: string, userId: string) {
     const address = await this.addressRepository.findOne({
       where: { id: addressId, user: { id: userId } },
@@ -59,6 +70,7 @@ export class AddressService {
     return toResponse(AddressResponseDto, address);
   }
 
+  /** Updates the provided fields of an address owned by the user. */
   async updateAddress(
     addressId: string,
     updateAddressDto: UpdateAddressDto,
@@ -79,6 +91,10 @@ export class AddressService {
     return toResponse(AddressResponseDto, address);
   }
 
+  /**
+   * Sets the given address as default and unsets the flag on the user's
+   * other addresses.
+   */
   async updateDefaultAddress(addressId: string, userId: string) {
     const address = await this.addressRepository.findOne({
       where: { id: addressId, user: { id: userId } },
@@ -89,19 +105,20 @@ export class AddressService {
       throw new NotFoundException(`Address ${addressId} not found`);
     }
 
-    // Set all addresses of the user to isDefault = false
+    // First, unset the default flag on all addresses.
     await this.addressRepository.update(
       { user: { id: userId } },
       { isDefault: false },
     );
 
-    // Set the specified address to isDefault = true
+    // Then mark the selected address as default.
     address.isDefault = true;
     await this.addressRepository.save(address);
 
     return toResponse(AddressResponseDto, address);
   }
 
+  /** Removes an address owned by the user and returns a confirmation message. */
   async deleteAddress(addressId: string, userId: string) {
     const address = await this.addressRepository.findOne({
       where: { id: addressId, user: { id: userId } },
