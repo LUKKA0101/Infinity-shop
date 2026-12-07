@@ -12,8 +12,13 @@ import { CreateUserDto } from "../user/dto/user.dto";
 import { User } from "../user/user.entity";
 import { PasswordService } from "./password.service";
 
+/** Service responsible for sign-up, authentication and token issuance. */
 @Injectable()
 export class AuthService {
+  /**
+   * NestJS injects the user and cart repositories, plus the password
+   * hashing service.
+   */
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
@@ -22,12 +27,14 @@ export class AuthService {
     private readonly passwordService: PasswordService,
   ) {}
 
-  async emailExists(email: string): Promise<boolean> {
-    return this.userRepository.exists({ where: { email } });
-  }
-
+  /**
+   * Registers a user with a hashed password and creates their cart.
+   * Throws 409 if an account with the same email already exists.
+   */
   async signUp(userDto: CreateUserDto): Promise<User> {
-    const userEmailExists = await this.emailExists(userDto.email);
+    const userEmailExists = await this.userRepository.exists({
+      where: { email: userDto.email },
+    });
 
     if (userEmailExists) {
       throw new ConflictException("User already exists");
@@ -48,6 +55,10 @@ export class AuthService {
     return savedUser;
   }
 
+  /**
+   * Validates email and password, restores the account if it was soft-deleted
+   * and returns an authentication token.
+   */
   async signIn(email: string, password: string) {
     const user = await this.userRepository.findOne({
       where: { email },
@@ -73,6 +84,7 @@ export class AuthService {
       throw new UnauthorizedException("Invalid email or password");
     }
 
+    // Reactivates a previously deleted account after successful authentication.
     let restored = false;
 
     if (user.deletedAt) {
