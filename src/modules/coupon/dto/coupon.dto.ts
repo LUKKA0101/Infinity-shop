@@ -34,8 +34,7 @@ export class CreateCouponDto {
     (o: CreateCouponDto) => o.discountType === DiscountType.PERCENTAGE,
   )
   @Max(100, {
-    message:
-      "discountValue não pode passar de 100 quando discountType é PERCENTAGE",
+    message: "discountValue cannot exceed 100 when discountType is PERCENTAGE",
   })
   discountValue!: number;
 
