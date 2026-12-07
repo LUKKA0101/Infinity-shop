@@ -11,8 +11,8 @@ import {
 } from "@nestjs/common";
 
 import { Roles } from "../../decorators/roles.decorator";
-import { AuthGuard } from "../../middlewares/auth.guard";
-import { RolesGuard } from "../../middlewares/roles.guard";
+import { AuthGuard } from "../../middlewares/guards/auth.guard";
+import { RolesGuard } from "../../middlewares/guards/roles.guard";
 import { Role } from "../../shared/enums/role.enum";
 import type { AuthenticatedRequest } from "../../types/express";
 import { AddressService } from "./address.service";
