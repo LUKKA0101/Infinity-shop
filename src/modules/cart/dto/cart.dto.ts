@@ -1,11 +1,21 @@
 import { Type } from "class-transformer";
-import { IsArray, IsInt, IsUUID, Min, ValidateNested } from "class-validator";
+import {
+  IsArray,
+  IsInt,
+  IsString,
+  IsUUID,
+  Min,
+  ValidateNested,
+} from "class-validator";
 
 import { CartItemResponseDto } from "../../cart-item/dto/cart-item.dto";
 
 class CartItemInput {
   @IsUUID()
   productId!: string;
+
+  @IsString()
+  productName?: string;
 
   @IsInt()
   @Min(1)
