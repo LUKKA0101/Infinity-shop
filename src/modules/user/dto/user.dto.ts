@@ -41,7 +41,7 @@ export class CreateUserDto {
   @IsNotEmpty()
   @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).*$/, {
     message:
-      "A senha deve conter ao menos uma letra maiúscula, uma minúscula, um número e um caractere especial",
+      "Password must contain at least one uppercase letter, one lowercase letter, one number and one special character",
   })
   password!: string;
 
