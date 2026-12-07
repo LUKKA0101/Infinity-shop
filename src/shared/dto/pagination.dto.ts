@@ -1,7 +1,7 @@
 import { Type } from "class-transformer";
 import { IsInt, Min } from "class-validator";
 
-/** Parâmetros de consulta compartilhados por endpoints paginados. */
+/** Query parameters shared by paginated endpoints. */
 export class PaginationDto {
   @Type(() => Number)
   @IsInt()
@@ -9,7 +9,7 @@ export class PaginationDto {
   page = 1;
 }
 
-/** Formato de resposta padrão para uma coleção paginada. */
+/** Standard response format for a paginated collection. */
 export interface PaginatedResponse<T> {
   items: T[];
   meta: {
