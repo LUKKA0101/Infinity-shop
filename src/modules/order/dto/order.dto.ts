@@ -21,7 +21,7 @@ export class CreateOrderDto {
   addressId!: string;
 
   @IsArray()
-  @ArrayMinSize(1, { message: "o pedido deve ter pelo menos um item" })
+  @ArrayMinSize(1, { message: "Order must have at least one item" })
   @ValidateNested({ each: true })
   @Type(() => CreateOrderItemDto)
   items!: CreateOrderItemDto[];
