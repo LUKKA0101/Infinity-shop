@@ -7,12 +7,15 @@ import { UserResponseDto } from "./dto/user.dto";
 import { UpdateUserDto } from "./dto/user.dto";
 import { User } from "./user.entity";
 
+/** Service responsible for querying, updating and deactivating users. */
 @Injectable()
 export class UserService {
+  /** NestJS injects the repository used to access users in the database. */
   constructor(
     @InjectRepository(User) private readonly userRepository: Repository<User>,
   ) {}
 
+  /** Finds a user by ID; throws 404 if not found and serializes the response. */
   async getUserById(userId: string) {
     const user = await this.userRepository.findOneBy({ id: userId });
     if (!user) {
@@ -21,11 +24,13 @@ export class UserService {
     return toResponse(UserResponseDto, user);
   }
 
+  /** Finds all users and converts each result to the response DTO. */
   async getAllUsers() {
     const users = await this.userRepository.find();
     return users.map((user) => toResponse(UserResponseDto, user));
   }
 
+  /** Updates only the received fields and returns the serialized user. */
   async patchUser(userId: string, updateUserData: UpdateUserDto) {
     const user = await this.userRepository.findOneBy({ id: userId });
     if (!user) {
@@ -36,6 +41,7 @@ export class UserService {
     return toResponse(UserResponseDto, updatedUser);
   }
 
+  /** Soft-deletes the user; throws 404 if not found. */
   async softDeleteUser(userId: string) {
     const user = await this.userRepository.findOneBy({ id: userId });
     if (!user) {

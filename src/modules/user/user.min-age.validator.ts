@@ -24,7 +24,7 @@ export function MinAge(minAge: number, validationOptions?: ValidationOptions) {
         },
         defaultMessage(args: ValidationArguments) {
           const [minAge] = args.constraints as [number];
-          return `Você deve ter pelo menos ${minAge} anos`;
+          return `You must be at least ${minAge} years old`;
         },
       },
     });
