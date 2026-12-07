@@ -36,6 +36,19 @@ export class UserController {
   }
 
   /**
+   * Retrieves all users.
+   * Route: `GET /user/all`.
+   * Requires authentication and the admin role.
+   * @returns A list of all users.
+   */
+
+  @Roles(Role.ADMIN)
+  @Get("/all")
+  getAllUsers() {
+    return this.userService.getAllUsers();
+  }
+
+  /**
    * Retrieves a user by their ID.
    * Route: `GET /user/:id`.
    * Requires authentication and the admin role.
@@ -47,19 +60,6 @@ export class UserController {
   @Get("/:id")
   getUserById(@Param("id") id: string) {
     return this.userService.getUserById(id);
-  }
-
-  /**
-   * Retrieves all users.
-   * Route: `GET /user/all`.
-   * Requires authentication and the admin role.
-   * @returns A list of all users.
-   */
-
-  @Roles(Role.ADMIN)
-  @Get("/all")
-  getAllUsers() {
-    return this.userService.getAllUsers();
   }
 
   /**
