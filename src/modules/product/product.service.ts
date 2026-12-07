@@ -16,14 +16,14 @@ import { ProductResponseDto } from "./dto/product.dto";
 import { Product } from "./product.entity";
 
 /**
- * Serviço responsável pelas operações de produto no banco de dados.
- * O controller recebe as requisições HTTP e chama os métodos desta classe.
+ * Service responsible for product operations in the database.
+ * The controller receives HTTP requests and calls this class's methods.
  */
 @Injectable()
 export class ProductService {
   /**
-   * O NestJS injeta os repositórios configurados para Product e Category.
-   * Eles oferecem métodos para consultar, criar, atualizar e remover registros.
+   * NestJS injects the repositories configured for Product and Category.
+   * They provide methods to query, create, update and remove records.
    */
   constructor(
     @InjectRepository(Product)
@@ -33,14 +33,14 @@ export class ProductService {
   ) {}
 
   /**
-   * Cria um produto. Os dados recebidos são validados pelo CreateProductDto.
-   * Se categoryId for informado, associa o produto a uma categoria existente.
+   * Creates a product. Incoming data is validated by CreateProductDto.
+   * If categoryId is provided, links the product to an existing category.
    */
   async createProduct(createProductDto: CreateProductDto) {
-    // Separa o Slug da categoria dos campos que pertencem diretamente ao produto.
+    // Separates the category slug from the fields that belong to the product itself.
     const { categorySlug, ...productData } = createProductDto;
 
-    // Procura a categoria apenas quando um slug foi enviado.
+    // Looks up the category only when a slug was sent.
     const category = categorySlug
       ? await this.categoryRepository.findOneBy({ slug: categorySlug })
       : undefined;
@@ -51,33 +51,33 @@ export class ProductService {
       );
     }
 
-    // Impede criar um produto com o mesmo nome de outro já existente.
+    // Prevents creating a product with the same name as an existing one.
     const existingProduct = await this.productRepository.findOne({
       where: { name: productData.name },
     });
 
-    // Lança um erro se já existir um produto com o mesmo nome.
+    // Throws an error if a product with the same name already exists.
     if (existingProduct) {
       throw new ConflictException(
         `The product named ${productData.name} already exists; please use the stock update endpoint.`,
       );
     }
 
-    // Cria a entidade em memória; o save abaixo é que grava no banco.
+    // Creates the entity in memory; the save below writes it to the database.
     const product = this.productRepository.create({
       ...productData,
       slug: slugify(productData.name, { lower: true, strict: true }),
       category,
     });
 
-    // Salva o produto no banco de dados.
+    // Saves the product to the database.
     await this.productRepository.save(product);
 
-    // Retorna o produto criado, transformado em DTO para não expor campos sensíveis.
+    // Returns the created product as a DTO so sensitive fields are not exposed.
     return toResponse(ProductResponseDto, product);
   }
 
-  /** Busca todos os produtos e carrega também a categoria associada a cada um. */
+  /** Finds all products and loads each one's category. */
   async getAllProducts(
     page = 1,
   ): Promise<PaginatedResponse<ProductResponseDto>> {
@@ -100,7 +100,7 @@ export class ProductService {
     };
   }
 
-  /** Busca os produtos pelo Slug */
+  /** Finds products by slug. */
   async getProductBySlug({ slug }: { slug: string }) {
     const product = await this.productRepository.findOne({
       where: { slug },
@@ -114,7 +114,7 @@ export class ProductService {
     return toResponse(ProductResponseDto, product);
   }
 
-  /** Busca um produto pelo ID, incluindo sua categoria; lança 404 se não existir. */
+  /** Finds a product by ID, including its category; throws 404 if not found. */
   async getProductById(id: string) {
     const product = await this.productRepository.findOne({
       where: { id },
@@ -129,24 +129,24 @@ export class ProductService {
   }
 
   /**
-   * Atualiza apenas os campos enviados no DTO.
-   * A categoria só é alterada quando categoryId estiver presente no DTO.
+   * Updates only the fields sent in the DTO.
+   * The category is only changed when categoryId is present in the DTO.
    */
   async updateProduct(id: string, updateProductDto: UpdateProductDto) {
-    // Primeiro confirma que o produto a atualizar existe.
+    // First, confirm that the product to update exists.
     const product = await this.productRepository.findOneBy({ id });
 
     if (!product) {
       throw new NotFoundException(`Product with ID ${id} not found`);
     }
 
-    // Separa categorySlug porque a relação exige buscar a entidade Category.
+    // Separates categorySlug because the relation requires loading the Category entity.
     const { categorySlug, ...productData } = updateProductDto;
 
-    // Copia para a entidade encontrada somente os campos recebidos.
+    // Copies only the received fields onto the found entity.
     this.productRepository.merge(product, productData);
 
-    // undefined significa que o cliente não pediu para alterar a categoria.
+    // undefined means the client did not ask to change the category.
     if (categorySlug !== undefined) {
       const category = await this.categoryRepository.findOneBy({
         slug: categorySlug,
@@ -161,7 +161,7 @@ export class ProductService {
       product.category = category;
     }
 
-    //Atualiza o slug do produto se o nome for alterado.
+    // Updates the product slug if the name changes.
     if (updateProductDto.name !== undefined) {
       product.slug = slugify(updateProductDto.name, {
         lower: true,
@@ -174,7 +174,7 @@ export class ProductService {
     return toResponse(ProductResponseDto, productUpdated);
   }
 
-  /** Busca um produto pelo ID e o remove do banco; lança 404 se não existir. */
+  /** Finds a product by ID and removes it; throws 404 if not found. */
   async deleteProduct(id: string) {
     const product = await this.productRepository.findOneBy({ id });
 

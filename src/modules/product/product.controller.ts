@@ -20,19 +20,19 @@ import { ProductService } from "./product.service";
 
 @Controller("product")
 /**
- * Endpoints HTTP para operações de produtos.
- * A rota base deste controller é `/product`.
+ * HTTP endpoints for product operations.
+ * The base route of this controller is `/product`.
  */
 export class ProductController {
-  /** Injeta o serviço responsável pelas operações e regras de negócio de produto. */
+  /** Injects the service responsible for product operations and business rules. */
   constructor(private readonly productService: ProductService) {}
 
   /**
-   * Cria um produto com os dados enviados no corpo da requisição.
-   * Rota: `POST /product/add`.
-   * Requer autenticação e o papel de administrador.
-   * @param createProductDto Dados do novo produto.
-   * @returns Promise com os dados do produto criado.
+   * Creates a product with the data sent in the request body.
+   * Route: `POST /product/add`.
+   * Requires authentication and the admin role.
+   * @param createProductDto Data for the new product.
+   * @returns Promise with the created product.
    */
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
@@ -44,10 +44,10 @@ export class ProductController {
   }
 
   /**
-   * Lista os produtos cadastrados.
-   * Rota: `GET /product/`.
-   * Rota publica.
-   * @returns Promise com a lista de produtos.
+   * Lists registered products.
+   * Route: `GET /product/`.
+   * Public route.
+   * @returns Promise with the list of products.
    */
   @Get("/")
   async getAllProducts(@Query() pagination: PaginationDto) {
@@ -55,11 +55,11 @@ export class ProductController {
   }
 
   /**
-   * Busca um produto pelo identificador UUID.
-   * Rota: `GET /product/:id`.
-   * Requer autenticação e o papel de administrador.
-   * @param id UUID do produto.
-   * @returns Promise com os dados do produto.
+   * Finds a product by its UUID.
+   * Route: `GET /product/:id`.
+   * Requires authentication and the admin role.
+   * @param id Product UUID.
+   * @returns Promise with the product data.
    */
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
@@ -69,11 +69,11 @@ export class ProductController {
   }
 
   /**
-   * Busca um produto pelo slug.
-   * Rota: `GET /product/slug/:slug`.
-   * Não requer autenticação.
-   * @param slug Slug do produto.
-   * @returns Promise com os dados do produto.
+   * Finds a product by slug.
+   * Route: `GET /product/slug/:slug`.
+   * Does not require authentication.
+   * @param slug Product slug.
+   * @returns Promise with the product data.
    */
   @Get("/slug/:slug")
   async findBySlug(@Param("slug") slug: string) {
@@ -81,11 +81,11 @@ export class ProductController {
   }
 
   /**
-   * Atualiza os campos enviados para um produto existente.
-   * Rota: `PATCH /product/:id`.
-   * Requer autenticação e o papel de administrador.
-   * @param id UUID do produto que será atualizado.
-   * @param updateProductDto Campos do produto a atualizar.
+   * Updates the provided fields of an existing product.
+   * Route: `PATCH /product/:id`.
+   * Requires authentication and the admin role.
+   * @param id UUID of the product to update.
+   * @param updateProductDto Product fields to update.
    */
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
@@ -98,11 +98,11 @@ export class ProductController {
   }
 
   /**
-   * Remove um produto pelo identificador UUID.
-   * Rota: `DELETE /product/:id`.
-   * Requer autenticação e o papel de administrador.
-   * @param id UUID do produto que será removido.
-   * @returns Promise com os dados do produto removido.
+   * Removes a product by its UUID.
+   * Route: `DELETE /product/:id`.
+   * Requires authentication and the admin role.
+   * @param id UUID of the product to remove.
+   * @returns Promise with the removed product.
    */
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
