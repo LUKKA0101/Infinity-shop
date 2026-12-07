@@ -1,6 +1,8 @@
 import { PartialType } from "@nestjs/mapped-types";
-import { Exclude, Expose } from "class-transformer";
+import { Expose, Type } from "class-transformer";
 import { IsNotEmpty, IsOptional, IsString, Length } from "class-validator";
+
+import { ProductResponseDto } from "../../product/dto/product.dto";
 
 export class CreateCategoryDto {
   @IsString()
@@ -30,5 +32,6 @@ export class CategoryResponseDto {
   description?: string | null;
 
   @Expose()
-  products?: any[];
+  @Type(() => ProductResponseDto)
+  products?: ProductResponseDto[];
 }
