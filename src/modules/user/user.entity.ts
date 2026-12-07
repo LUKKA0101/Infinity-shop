@@ -31,7 +31,18 @@ export class User {
   @Column({ name: "password", nullable: false, select: false })
   password!: string;
 
-  @Column({ name: "date_of_birth", type: "date", nullable: false })
+  @Column({
+    name: "date_of_birth",
+    type: "date",
+    nullable: false,
+    // Persists the calendar day in UTC so the server timezone never shifts it.
+    transformer: {
+      to: (value?: Date | string) =>
+        value instanceof Date ? value.toISOString().slice(0, 10) : value,
+      from: (value?: string | Date) =>
+        typeof value === "string" ? new Date(value) : value,
+    },
+  })
   dateOfBirth!: Date;
 
   @Column({
